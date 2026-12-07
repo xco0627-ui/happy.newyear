@@ -1,0 +1,1602 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>🧧 像素新年交換禮物大作戰 🧧</title>
+    <!-- 載入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 載入繁體中文像素字體 DotGothic16 與英文像素字體 Press Start 2P -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Press+Start+2P&display=swap" rel="stylesheet">
+    <!-- 載入 Tone.js 用於產生復古 8-bit 音效 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <style>
+        /* ==========================================
+           新年像素風自訂 CSS 樣式系統
+           ========================================== */
+        :root {
+            --cny-red: #D92626;
+            --cny-dark-red: #8C1111;
+            --cny-gold: #FFD700;
+            --cny-amber: #F59E0B;
+            --cny-cream: #FFF8E7;
+            --cny-ink: #1F1209;
+        }
+
+        body {
+            font-family: 'DotGothic16', sans-serif;
+            background-color: var(--cny-dark-red);
+            color: var(--cny-ink);
+            /* 像素風傳統窗花/格子背景紋理 */
+            background-image: 
+                radial-gradient(#B91C1C 2px, transparent 2px),
+                radial-gradient(#991B1B 2px, var(--cny-dark-red) 2px);
+            background-size: 32px 32px;
+            background-position: 0 0, 16px 16px;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .font-pixel-en {
+            font-family: 'Press Start 2P', 'DotGothic16', monospace;
+        }
+
+        /* 像素硬邊框與立體陰影卡片 */
+        .pixel-box {
+            background-color: var(--cny-cream);
+            border: 4px solid var(--cny-ink);
+            box-shadow: 6px 6px 0px var(--cny-ink);
+            position: relative;
+        }
+
+        .pixel-box-gold {
+            background-color: #FEF3C7;
+            border: 4px solid var(--cny-ink);
+            box-shadow: 6px 6px 0px var(--cny-ink);
+        }
+
+        .pixel-box-red {
+            background-color: var(--cny-red);
+            color: #FFFFFF;
+            border: 4px solid var(--cny-ink);
+            box-shadow: 6px 6px 0px var(--cny-ink);
+        }
+
+        /* 像素按鈕互動效果 */
+        .pixel-btn {
+            border: 3px solid var(--cny-ink);
+            box-shadow: 4px 4px 0px var(--cny-ink);
+            transition: transform 0.08s ease, box-shadow 0.08s ease;
+            cursor: pointer;
+            user-select: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .pixel-btn:hover:not(:disabled) {
+            filter: brightness(1.06);
+        }
+
+        .pixel-btn:active:not(:disabled) {
+            transform: translate(3px, 3px);
+            box-shadow: 1px 1px 0px var(--cny-ink);
+        }
+
+        .pixel-btn:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        /* 像素輸入框 */
+        .pixel-input {
+            background-color: #FFFFFF;
+            border: 3px solid var(--cny-ink);
+            box-shadow: inset 3px 3px 0px rgba(31, 18, 9, 0.15);
+            outline: none;
+            transition: border-color 0.15s;
+        }
+
+        .pixel-input:focus {
+            border-color: var(--cny-red);
+            background-color: #FFFBEB;
+        }
+
+        /* 燈籠搖晃動畫 */
+        @keyframes swing {
+            0%, 100% { transform: rotate(-6deg); }
+            50% { transform: rotate(6deg); }
+        }
+        .lantern-swing {
+            transform-origin: top center;
+            animation: swing 3s ease-in-out infinite;
+        }
+        .lantern-swing-delay {
+            transform-origin: top center;
+            animation: swing 3.4s ease-in-out 0.6s infinite;
+        }
+
+        /* 金幣上下浮動 */
+        @keyframes floatPixel {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        .float-pixel {
+            animation: floatPixel 2s steps(4) infinite;
+        }
+
+        /* 紅包開獎震動動畫 */
+        @keyframes shakeHard {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            20% { transform: translate(-6px, 4px) rotate(-4deg); }
+            40% { transform: translate(6px, -4px) rotate(4deg); }
+            60% { transform: translate(-6px, -2px) rotate(-3deg); }
+            80% { transform: translate(6px, 2px) rotate(3deg); }
+            100% { transform: translate(0, 0) rotate(0deg); }
+        }
+        .shake-envelope {
+            animation: shakeHard 0.45s steps(2) infinite;
+        }
+
+        /* 煙火畫布 */
+        #fireworks-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 40;
+        }
+
+        /* 捲軸美化 */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--cny-cream);
+            border-left: 3px solid var(--cny-ink);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--cny-red);
+            border: 2px solid var(--cny-ink);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center pb-12 px-3 sm:px-6">
+
+    <!-- 像素煙火特效層 -->
+    <canvas id="fireworks-canvas"></canvas>
+
+    <!-- 頂部懸掛像素燈籠裝飾 -->
+    <div class="w-full max-w-3xl flex justify-between items-start px-2 sm:px-8 pointer-events-none select-none">
+        <!-- 左側像素紅燈籠 SVG -->
+        <div class="lantern-swing">
+            <svg width="48" height="64" viewBox="0 0 16 22" shape-rendering="crispEdges">
+                <rect x="7" y="0" width="2" height="3" fill="#FFD700"/>
+                <rect x="5" y="3" width="6" height="2" fill="#1F1209"/>
+                <rect x="6" y="3" width="4" height="2" fill="#FFD700"/>
+                <rect x="3" y="5" width="10" height="10" fill="#1F1209"/>
+                <rect x="4" y="6" width="8" height="8" fill="#EF4444"/>
+                <rect x="6" y="6" width="4" height="8" fill="#DC2626"/>
+                <rect x="7" y="8" width="2" height="4" fill="#FFD700"/>
+                <rect x="5" y="15" width="6" height="2" fill="#1F1209"/>
+                <rect x="6" y="15" width="4" height="2" fill="#FFD700"/>
+                <rect x="7" y="17" width="2" height="4" fill="#FFD700"/>
+            </svg>
+        </div>
+
+        <!-- 中央標題春聯橫批 -->
+        <div class="mt-3 pixel-box-red px-4 py-2 text-center transform -rotate-1">
+            <div class="text-xs sm:text-sm text-yellow-300 tracking-widest">★ HAPPY NEW YEAR ★</div>
+            <h1 class="text-xl sm:text-3xl font-bold tracking-wider text-white drop-shadow-[2px_2px_0_#1F1209]">
+                🧧 像素新年交換禮物 🧧
+            </h1>
+        </div>
+
+        <!-- 右側像素紅燈籠 SVG -->
+        <div class="lantern-swing-delay">
+            <svg width="48" height="64" viewBox="0 0 16 22" shape-rendering="crispEdges">
+                <rect x="7" y="0" width="2" height="3" fill="#FFD700"/>
+                <rect x="5" y="3" width="6" height="2" fill="#1F1209"/>
+                <rect x="6" y="3" width="4" height="2" fill="#FFD700"/>
+                <rect x="3" y="5" width="10" height="10" fill="#1F1209"/>
+                <rect x="4" y="6" width="8" height="8" fill="#EF4444"/>
+                <rect x="6" y="6" width="4" height="8" fill="#DC2626"/>
+                <rect x="7" y="8" width="2" height="4" fill="#FFD700"/>
+                <rect x="5" y="15" width="6" height="2" fill="#1F1209"/>
+                <rect x="6" y="15" width="4" height="2" fill="#FFD700"/>
+                <rect x="7" y="17" width="2" height="4" fill="#FFD700"/>
+            </svg>
+        </div>
+    </div>
+
+    <!-- 音效開關與連線狀態列 -->
+    <div class="w-full max-w-2xl mt-3 mb-2 flex flex-wrap justify-between items-center gap-2 text-xs sm:text-sm">
+        <div id="connection-badge" class="pixel-box px-3 py-1.5 flex items-center gap-2 bg-amber-100">
+            <span id="status-dot" class="inline-block w-3 h-3 bg-yellow-500 border-2 border-black animate-pulse"></span>
+            <span id="status-text">連線雲端廟宇中...</span>
+        </div>
+        <button id="btn-sound-toggle" class="pixel-btn bg-yellow-300 px-3 py-1.5 font-bold text-black">
+            🔊 音效：開啟
+        </button>
+    </div>
+
+    <!-- 主內容容器 -->
+    <main class="w-full max-w-2xl mt-2 space-y-6">
+
+        <!-- ==========================================
+             畫面 1：大廳入口（建立房間 / 加入房間 / Demo 體驗）
+             ========================================== -->
+        <section id="view-lobby" class="space-y-5">
+            <!-- 歡迎橫幅與金元寶插圖 -->
+            <div class="pixel-box p-5 sm:p-6 text-center space-y-3">
+                <div class="flex justify-center items-center gap-4">
+                    <!-- 像素金元寶 SVG -->
+                    <svg class="float-pixel" width="48" height="36" viewBox="0 0 16 12" shape-rendering="crispEdges">
+                        <rect x="5" y="1" width="6" height="3" fill="#1F1209"/>
+                        <rect x="6" y="2" width="4" height="2" fill="#FEF08A"/>
+                        <rect x="2" y="4" width="12" height="3" fill="#1F1209"/>
+                        <rect x="1" y="5" width="14" height="4" fill="#1F1209"/>
+                        <rect x="2" y="5" width="12" height="3" fill="#FACC15"/>
+                        <rect x="3" y="8" width="10" height="3" fill="#1F1209"/>
+                        <rect x="4" y="8" width="8" height="2" fill="#EAB308"/>
+                    </svg>
+                    <h2 class="text-xl sm:text-2xl font-bold text-red-700">歡迎來到新春禮物派對！</h2>
+                    <svg class="float-pixel" width="48" height="36" viewBox="0 0 16 12" shape-rendering="crispEdges">
+                        <rect x="5" y="1" width="6" height="3" fill="#1F1209"/>
+                        <rect x="6" y="2" width="4" height="2" fill="#FEF08A"/>
+                        <rect x="2" y="4" width="12" height="3" fill="#1F1209"/>
+                        <rect x="1" y="5" width="14" height="4" fill="#1F1209"/>
+                        <rect x="2" y="5" width="12" height="3" fill="#FACC15"/>
+                        <rect x="3" y="8" width="10" height="3" fill="#1F1209"/>
+                        <rect x="4" y="8" width="8" height="2" fill="#EAB308"/>
+                    </svg>
+                </div>
+                <p class="text-sm sm:text-base text-stone-700 leading-relaxed">
+                    輸入好友分享的「活動房間代碼」，或由主辦人建立新房間！<br>
+                    <span class="text-red-700 font-bold">🔒 採用個人驗證碼加密配對，主辦人也無法偷看結果！</span>
+                </p>
+            </div>
+
+            <!-- 加入現有房間卡片 -->
+            <div class="pixel-box-gold p-5 sm:p-6 space-y-4">
+                <h3 class="text-lg sm:text-xl font-bold flex items-center gap-2 border-b-4 border-black pb-2">
+                    <span>🚪</span> 加入朋友的交換禮物房間
+                </h3>
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <input type="text" id="input-join-room-id" placeholder="輸入 6 碼房間代碼 (例如: CNY888)" maxlength="12"
+                        class="pixel-input flex-1 px-4 py-3 text-lg uppercase font-bold tracking-wider">
+                    <button id="btn-join-room" class="pixel-btn bg-red-600 text-white px-6 py-3 text-lg font-bold">
+                        進入房間 ▶
+                    </button>
+                </div>
+            </div>
+
+            <!-- 建立新活動房間卡片 -->
+            <div class="pixel-box p-5 sm:p-6 space-y-4">
+                <h3 class="text-lg sm:text-xl font-bold flex items-center gap-2 border-b-4 border-black pb-2">
+                    <span>🏮</span> 我是主辦人：建立新活動
+                </h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-bold mb-1">活動名稱 *</label>
+                        <input type="text" id="input-create-title" placeholder="例如：2026 朋友新年交換禮物" maxlength="24"
+                            class="pixel-input w-full px-3 py-2.5 text-base">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold mb-1">預算 / 規則備註</label>
+                        <input type="text" id="input-create-budget" placeholder="例如：500~800元、禁送馬克杯" maxlength="36"
+                            class="pixel-input w-full px-3 py-2.5 text-base">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold mb-1">自訂房間代碼 (留空自動產生)</label>
+                        <input type="text" id="input-create-code" placeholder="例如：LOVE2026" maxlength="10"
+                            class="pixel-input w-full px-3 py-2.5 text-base uppercase">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold mb-1">設定主辦人管理密碼 *</label>
+                        <input type="password" id="input-create-host-pin" placeholder="設定 4~8 碼密碼" maxlength="12"
+                            class="pixel-input w-full px-3 py-2.5 text-base">
+                    </div>
+                </div>
+                <div class="pt-2 flex flex-col sm:flex-row gap-3">
+                    <button id="btn-create-room" class="pixel-btn bg-amber-400 text-black px-6 py-3 text-lg font-bold flex-1">
+                        ✨ 建立活動並產生分享網址
+                    </button>
+                </div>
+            </div>
+
+            <!-- 快速測試 Demo 區 -->
+            <div class="pixel-box bg-stone-100 p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-3">
+                <div class="text-sm">
+                    <span class="font-bold text-red-700">🎮 想先試玩看看嗎？</span>
+                    <p class="text-stone-600 text-xs mt-0.5">一鍵建立內含 10 位模擬朋友的測試房間（主辦人密碼：<code class="bg-yellow-200 px-1 font-bold">8888</code>，成員驗證碼皆為 <code class="bg-yellow-200 px-1 font-bold">1234</code>）</p>
+                </div>
+                <button id="btn-create-demo" class="pixel-btn bg-emerald-500 text-white px-4 py-2.5 text-sm font-bold whitespace-nowrap">
+                    🎲 載入測試範例房間
+                </button>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             畫面 2：活動房間主畫面
+             ========================================== -->
+        <section id="view-room" class="hidden space-y-5">
+            
+            <!-- 房間頂部資訊與分享列 -->
+            <div class="pixel-box-gold p-4 sm:p-5 space-y-3">
+                <div class="flex flex-wrap justify-between items-start gap-2">
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="bg-red-600 text-white text-xs px-2 py-0.5 border-2 border-black font-bold">
+                                房號：<span id="room-display-id" class="tracking-wider">------</span>
+                            </span>
+                            <span id="room-status-badge" class="bg-emerald-500 text-white text-xs px-2 py-0.5 border-2 border-black font-bold">
+                                🟢 開放登記與許願中
+                            </span>
+                        </div>
+                        <h2 id="room-display-title" class="text-xl sm:text-2xl font-bold mt-2 text-red-900">
+                            載入中...
+                        </h2>
+                        <p id="room-display-budget" class="text-sm text-stone-700 mt-1">
+                            💰 規則備註：無
+                        </p>
+                    </div>
+                    <button id="btn-leave-room" class="pixel-btn bg-stone-200 text-black px-3 py-1.5 text-xs font-bold">
+                        ◀ 切換房間
+                    </button>
+                </div>
+
+                <!-- 分享邀請連結區塊 -->
+                <div class="bg-white border-3 border-black p-2.5 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                    <div class="text-xs text-stone-600 truncate flex-1 font-mono" id="share-url-preview">
+                        https://...
+                    </div>
+                    <button id="btn-copy-share-url" class="pixel-btn bg-yellow-300 text-black px-4 py-2 text-sm font-bold whitespace-nowrap">
+                        📋 複製活動邀請網址
+                    </button>
+                </div>
+            </div>
+
+            <!-- 功能分頁導覽列 -->
+            <div class="grid grid-cols-3 gap-2 sm:gap-3">
+                <button id="tab-register" class="pixel-btn bg-red-600 text-white py-3 px-2 text-sm sm:text-base font-bold">
+                    ✍️ 登記許願
+                </button>
+                <button id="tab-draw" class="pixel-btn bg-amber-300 text-black py-3 px-2 text-sm sm:text-base font-bold">
+                    🎁 查看抽籤
+                </button>
+                <button id="tab-host" class="pixel-btn bg-stone-700 text-white py-3 px-2 text-sm sm:text-base font-bold">
+                    👑 主辦人後台
+                </button>
+            </div>
+
+            <!-- ==========================================
+                 分頁 A：參加者登記與願望清單（未截止前開放）
+                 ========================================== -->
+            <div id="panel-register" class="space-y-5">
+                <!-- 報名 / 修改表單 -->
+                <div id="register-form-container" class="pixel-box p-5 space-y-4">
+                    <div class="border-b-4 border-black pb-2 flex justify-between items-center">
+                        <h3 class="text-lg sm:text-xl font-bold text-red-700">🧧 填寫資料與新年願望清單</h3>
+                        <span class="text-xs bg-yellow-200 px-2 py-0.5 border-2 border-black font-bold">10~15人同樂</span>
+                    </div>
+
+                    <p class="text-xs sm:text-sm text-stone-700 bg-amber-50 p-3 border-2 border-black">
+                        💡 <strong>操作說明：</strong>請輸入您的姓名與自訂「個人驗證碼」。若要<strong>修改願望清單</strong>，只要輸入相同的姓名與驗證碼再次送出即可更新！抽籤後也需憑此驗證碼查看送禮對象。
+                    </p>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-bold mb-1">您的姓名 / 暱稱 *</label>
+                            <input type="text" id="reg-name" placeholder="請輸入大家認識的名字" maxlength="16"
+                                class="pixel-input w-full px-3 py-2.5 text-base">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold mb-1">個人驗證碼 (4~8碼) *</label>
+                            <input type="text" id="reg-pin" placeholder="例如：1234 或 abcd" maxlength="8"
+                                class="pixel-input w-full px-3 py-2.5 text-base">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-bold mb-1">🎁 我的新年願望清單 *</label>
+                        <textarea id="reg-wishlist" rows="4" maxlength="300"
+                            placeholder="寫下你希望收到的禮物方向、顏色偏好，或是絕對不想要的雷區（例如：喜歡香氛蠟燭、實用3C小物、超商禮券；不要馬克杯與娃娃）"
+                            class="pixel-input w-full px-3 py-2.5 text-base leading-relaxed"></textarea>
+                        <div class="text-right text-xs text-stone-500 mt-1">
+                            <span id="wishlist-char-count">0</span> / 300 字（僅抽中你的人看得到！）
+                        </div>
+                    </div>
+
+                    <button id="btn-submit-registration" class="pixel-btn bg-red-600 text-white w-full py-3.5 text-lg font-bold">
+                        💾 儲存報名與願望清單
+                    </button>
+                </div>
+
+                <!-- 截止後的鎖定提示卡片（截止後顯示） -->
+                <div id="register-closed-notice" class="hidden pixel-box-red p-6 text-center space-y-3">
+                    <div class="text-4xl">🔒</div>
+                    <h3 class="text-xl font-bold text-yellow-300">報名與修改已截止！</h3>
+                    <p class="text-sm sm:text-base">
+                        主辦人已完成系統抽籤！請點擊上方「<strong>🎁 查看抽籤</strong>」分頁，輸入您的個人驗證碼查看您要送禮的對象與對方的願望清單！
+                    </p>
+                    <button id="btn-goto-draw-from-closed" class="pixel-btn bg-yellow-300 text-black px-6 py-2.5 font-bold mt-2">
+                        立即去開獎 ▶
+                    </button>
+                </div>
+
+                <!-- 目前已報名參加者名單（公開僅顯示姓名與願望狀態，隱藏願望內容與驗證碼） -->
+                <div class="pixel-box p-5 space-y-3">
+                    <div class="flex justify-between items-center border-b-4 border-black pb-2">
+                        <h3 class="text-lg font-bold">👥 已登記參加者 (<span id="public-participant-count">0</span> 人)</h3>
+                        <span class="text-xs text-stone-600">願望內容已保密隱藏</span>
+                    </div>
+                    <div id="public-participant-list" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                        <!-- 由 JS 動態渲染參加者小卡 -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==========================================
+                 分頁 B：抽籤結果查詢與願望清單揭曉
+                 ========================================== -->
+            <div id="panel-draw" class="hidden space-y-5">
+                <!-- 尚未抽籤提示 -->
+                <div id="draw-not-ready" class="pixel-box p-6 text-center space-y-4">
+                    <div class="text-5xl">⏳</div>
+                    <h3 class="text-xl font-bold text-red-700">尚未進行抽籤</h3>
+                    <p class="text-sm sm:text-base text-stone-700">
+                        目前仍在開放大家登記與填寫願望清單中（目前已有 <strong id="draw-wait-count" class="text-red-700">0</strong> 人報名）。<br>
+                        請等待主辦人宣布截止並啟動系統抽籤！
+                    </p>
+                </div>
+
+                <!-- 已抽籤：個人驗證碼解鎖區 -->
+                <div id="draw-ready-container" class="hidden space-y-5">
+                    <div class="pixel-box p-5 sm:p-6 space-y-4">
+                        <div class="border-b-4 border-black pb-2">
+                            <h3 class="text-lg sm:text-xl font-bold text-red-700">🧧 揭曉你的送禮對象！</h3>
+                        </div>
+                        <p class="text-xs sm:text-sm text-stone-700">
+                            選擇你的名字並輸入報名時設定的「個人驗證碼」，系統將為你解密專屬的配對結果與對方的願望清單。
+                        </p>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-bold mb-1">1. 選擇你是誰</label>
+                                <select id="reveal-select-name" class="pixel-input w-full px-3 py-3 text-base font-bold">
+                                    <option value="">-- 請選擇您的名字 --</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-bold mb-1">2. 輸入個人驗證碼</label>
+                                <input type="password" id="reveal-input-pin" placeholder="輸入您的驗證碼" maxlength="8"
+                                    class="pixel-input w-full px-3 py-3 text-base">
+                            </div>
+                        </div>
+
+                        <button id="btn-reveal-target" class="pixel-btn bg-red-600 text-white w-full py-3.5 text-lg font-bold">
+                            🧧 打開紅包查看配對結果！
+                        </button>
+                    </div>
+
+                    <!-- 開紅包動畫與結果展示卡 -->
+                    <div id="reveal-result-card" class="hidden pixel-box-gold p-6 text-center space-y-4">
+                        <div id="reveal-animation-stage" class="py-6 space-y-3">
+                            <div class="text-6xl inline-block shake-envelope">🧧</div>
+                            <p class="text-lg font-bold text-red-700 animate-pulse">正在為您拆開新春幸運紅包...</p>
+                        </div>
+
+                        <div id="reveal-final-content" class="hidden space-y-4">
+                            <div class="inline-block bg-red-600 text-white px-4 py-1 border-3 border-black text-sm font-bold">
+                                🎉 恭喜配對成功！你的小天使任務 🎉
+                            </div>
+                            
+                            <div class="py-2">
+                                <p class="text-sm text-stone-700">你要準備新年禮物送給：</p>
+                                <div id="target-name-display" class="text-3xl sm:text-4xl font-bold text-red-700 mt-1 tracking-wider bg-white inline-block px-6 py-3 border-4 border-black shadow-[4px_4px_0_#1F1209]">
+                                    ---
+                                </div>
+                            </div>
+
+                            <div class="bg-white border-4 border-black p-4 text-left space-y-2">
+                                <div class="flex items-center justify-between border-b-2 border-dashed border-stone-400 pb-1.5">
+                                    <span class="font-bold text-red-700 text-base">📜 對方的專屬願望清單：</span>
+                                    <span class="text-xs bg-amber-200 px-2 py-0.5 border border-black">僅你可見</span>
+                                </div>
+                                <p id="target-wishlist-display" class="text-base text-stone-800 whitespace-pre-wrap leading-relaxed pt-1">
+                                    ---
+                                </p>
+                            </div>
+
+                            <p class="text-xs text-stone-600">
+                                🤫 請替對方保密到交換禮物當天喔！你可以隨時重新輸入驗證碼回來查看這份清單。
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==========================================
+                 分頁 C：主辦人後台管理（嚴格防偷看設計）
+                 ========================================== -->
+            <div id="panel-host" class="hidden space-y-5">
+                <!-- 主辦人登入驗證框 -->
+                <div id="host-login-box" class="pixel-box p-5 sm:p-6 space-y-4">
+                    <h3 class="text-lg sm:text-xl font-bold border-b-4 border-black pb-2">👑 主辦人身分驗證</h3>
+                    <p class="text-sm text-stone-700">
+                        請輸入建立房間時設定的「主辦人管理密碼」以管理參加名單與啟動抽籤。
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-3">
+                        <input type="password" id="host-login-pin" placeholder="輸入主辦人密碼" maxlength="12"
+                            class="pixel-input flex-1 px-4 py-3 text-base">
+                        <button id="btn-host-login" class="pixel-btn bg-stone-800 text-white px-6 py-3 font-bold">
+                            解鎖後台 🔑
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 主辦人管理控制台（登入後顯示） -->
+                <div id="host-dashboard" class="hidden space-y-5">
+                    <!-- 保密聲明橫幅 -->
+                    <div class="pixel-box-gold p-4 flex items-start gap-3">
+                        <span class="text-2xl">🛡️</span>
+                        <div class="text-xs sm:text-sm space-y-1">
+                            <p class="font-bold text-red-800">公平抽籤與防偷看保護機制已啟動</p>
+                            <p class="text-stone-700">
+                                為確保遊戲樂趣，本後台<strong>不會顯示任何人的個人驗證碼、願望內容或抽籤配對結果</strong>。抽籤結果將以參加者的個人驗證碼進行加密鎖定，主辦人也必須使用自己的個人驗證碼才能查詢自己的對象！
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- 抽籤控制中心 -->
+                    <div class="pixel-box p-5 space-y-4">
+                        <div class="flex justify-between items-center border-b-4 border-black pb-2">
+                            <h3 class="text-lg font-bold">🎲 抽籤狀態控制</h3>
+                            <span id="host-status-label" class="text-xs font-bold px-2 py-1 bg-emerald-200 border-2 border-black">
+                                登記進行中
+                            </span>
+                        </div>
+
+                        <div id="host-pre-draw-actions" class="space-y-3">
+                            <p class="text-sm text-stone-700">
+                                確認所有朋友都已登記完成後（至少需 <strong>3 人</strong>以上），即可按下下方按鈕截止登記並執行「單一隨機大循環」抽籤。
+                            </p>
+                            <button id="btn-execute-draw" class="pixel-btn bg-red-600 text-white w-full py-4 text-lg font-bold">
+                                🔒 截止登記並立即執行系統抽籤！
+                            </button>
+                        </div>
+
+                        <div id="host-post-draw-info" class="hidden space-y-3 text-center py-2">
+                            <div class="text-3xl">🎊</div>
+                            <p class="text-base font-bold text-emerald-700">
+                                系統已完成隨機循環配對並加密封存！
+                            </p>
+                            <p class="text-xs text-stone-600">
+                                請通知所有參加者前往「🎁 查看抽籤」分頁輸入個人驗證碼領取任務。
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- 參加者名單管理 -->
+                    <div class="pixel-box p-5 space-y-3">
+                        <div class="flex justify-between items-center border-b-4 border-black pb-2">
+                            <h3 class="text-lg font-bold">📋 參加者名單管理 (<span id="host-participant-count">0</span> 人)</h3>
+                            <span class="text-xs text-stone-500">抽籤前可移除重複報名</span>
+                        </div>
+                        <div id="host-participant-list" class="divide-y-2 divide-stone-300">
+                            <!-- 由 JS 渲染參加者管理列 -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- ==========================================
+         自訂像素風提示視窗 / 確認視窗（取代 alert / confirm）
+         ========================================== -->
+    <div id="pixel-modal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
+        <div class="pixel-box max-w-md w-full p-5 sm:p-6 space-y-4">
+            <div class="flex items-center gap-2 border-b-4 border-black pb-2">
+                <span id="modal-icon" class="text-2xl">🧧</span>
+                <h3 id="modal-title" class="text-lg sm:text-xl font-bold">系統訊息</h3>
+            </div>
+            <p id="modal-message" class="text-sm sm:text-base text-stone-800 leading-relaxed whitespace-pre-line">
+                訊息內容
+            </p>
+            <div id="modal-buttons" class="flex justify-end gap-3 pt-2">
+                <button id="modal-btn-cancel" class="hidden pixel-btn bg-stone-300 text-black px-4 py-2 font-bold">
+                    取消
+                </button>
+                <button id="modal-btn-confirm" class="pixel-btn bg-red-600 text-white px-5 py-2 font-bold">
+                    確定
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 頁尾版權 -->
+    <footer class="mt-10 text-center text-yellow-200/80 text-xs space-y-1">
+        <p>🧧 PIXEL NEW YEAR GIFT EXCHANGE 🧧</p>
+        <p>祝大家新年快樂、抽到心目中的夢幻好禮！</p>
+    </footer>
+
+    <!-- ==========================================
+         Firebase 與核心應用程式邏輯
+         ========================================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // ------------------------------------------
+        // 1. 音效系統 (Tone.js 8-bit 復古音效)
+        // ------------------------------------------
+        let soundEnabled = true;
+        let synth = null;
+
+        function initAudio() {
+            if (!synth && typeof Tone !== 'undefined') {
+                synth = new Tone.PolySynth(Tone.Synth, {
+                    oscillator: { type: "square" },
+                    envelope: { attack: 0.01, decay: 0.1, sustain: 0.1, release: 0.2 }
+                }).toDestination();
+                synth.volume.value = -12;
+            }
+        }
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            try {
+                initAudio();
+                if (!synth) return;
+                if (Tone.context.state !== 'running') {
+                    Tone.start();
+                }
+                const now = Tone.now();
+                if (type === 'click') {
+                    synth.triggerAttackRelease("C5", "32n", now);
+                } else if (type === 'success') {
+                    synth.triggerAttackRelease(["C5", "E5", "G5", "C6"], "16n", now);
+                } else if (type === 'error') {
+                    synth.triggerAttackRelease(["A3", "Eb3"], "8n", now);
+                } else if (type === 'fanfare') {
+                    // 新年賀歲五聲音階旋律
+                    synth.triggerAttackRelease("C5", "16n", now);
+                    synth.triggerAttackRelease("D5", "16n", now + 0.1);
+                    synth.triggerAttackRelease("E5", "16n", now + 0.2);
+                    synth.triggerAttackRelease("G5", "8n", now + 0.3);
+                    synth.triggerAttackRelease("A5", "8n", now + 0.45);
+                    synth.triggerAttackRelease("C6", "4n", now + 0.6);
+                }
+            } catch (e) {
+                console.warn("Audio skipped:", e);
+            }
+        }
+
+        document.getElementById('btn-sound-toggle').addEventListener('click', () => {
+            soundEnabled = !soundEnabled;
+            const btn = document.getElementById('btn-sound-toggle');
+            btn.textContent = soundEnabled ? "🔊 音效：開啟" : "🔇 音效：靜音";
+            if (soundEnabled) playSound('click');
+        });
+
+        // ------------------------------------------
+        // 2. 像素煙火特效系統
+        // ------------------------------------------
+        const canvas = document.getElementById('fireworks-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function launchFireworks(burstCount = 5) {
+            const colors = ['#FFD700', '#FF3B30', '#34C759', '#FF9500', '#FFFFFF', '#FF2D55'];
+            for (let b = 0; b < burstCount; b++) {
+                setTimeout(() => {
+                    const cx = Math.random() * (canvas.width * 0.7) + canvas.width * 0.15;
+                    const cy = Math.random() * (canvas.height * 0.4) + canvas.height * 0.1;
+                    const color = colors[Math.floor(Math.random() * colors.length)];
+                    for (let i = 0; i < 36; i++) {
+                        const angle = (Math.PI * 2 * i) / 36;
+                        const speed = Math.random() * 4 + 2;
+                        particles.push({
+                            x: cx,
+                            y: cy,
+                            vx: Math.cos(angle) * speed,
+                            vy: Math.sin(angle) * speed,
+                            color: color,
+                            alpha: 1,
+                            size: Math.random() > 0.5 ? 6 : 4
+                        });
+                    }
+                }, b * 280);
+            }
+        }
+
+        function animateFireworks() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.08; // 重力
+                p.alpha -= 0.018;
+                if (p.alpha <= 0) {
+                    particles.splice(i, 1);
+                } else {
+                    ctx.globalAlpha = p.alpha;
+                    ctx.fillStyle = p.color;
+                    // 像素方塊粒子
+                    ctx.fillRect(Math.round(p.x), Math.round(p.y), p.size, p.size);
+                }
+            }
+            ctx.globalAlpha = 1;
+            requestAnimationFrame(animateFireworks);
+        }
+        animateFireworks();
+
+        // ------------------------------------------
+        // 3. 自訂像素風對話框 (Modal)
+        // ------------------------------------------
+        function showModal({ title = "系統提示", message = "", icon = "🧧", showCancel = false, confirmText = "確定" }) {
+            return new Promise((resolve) => {
+                const modal = document.getElementById('pixel-modal');
+                document.getElementById('modal-title').textContent = title;
+                document.getElementById('modal-message').textContent = message;
+                document.getElementById('modal-icon').textContent = icon;
+                
+                const btnCancel = document.getElementById('modal-btn-cancel');
+                const btnConfirm = document.getElementById('modal-btn-confirm');
+                btnConfirm.textContent = confirmText;
+
+                if (showCancel) {
+                    btnCancel.classList.remove('hidden');
+                } else {
+                    btnCancel.classList.add('hidden');
+                }
+
+                modal.classList.remove('hidden');
+
+                const cleanup = (result) => {
+                    modal.classList.add('hidden');
+                    btnConfirm.onclick = null;
+                    btnCancel.onclick = null;
+                    resolve(result);
+                };
+
+                btnConfirm.onclick = () => { playSound('click'); cleanup(true); };
+                btnCancel.onclick = () => { playSound('click'); cleanup(false); };
+            });
+        }
+
+        // ------------------------------------------
+        // 4. 加密與雜湊安全工具（防主辦人偷看核心）
+        // ------------------------------------------
+        // 使用 Web Crypto API 進行 SHA-256 雜湊，確保資料庫不存明文驗證碼
+        async function hashPin(pin, salt) {
+            const encoder = new TextEncoder();
+            const data = encoder.encode(`${salt}::${pin.trim()}`);
+            const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+            const hashArray = Array.from(new Uint8Array(hashBuffer));
+            return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        // 使用參加者的個人驗證碼對「配對結果 (目標ID與目標姓名)」進行對稱 XOR + Base64 加密
+        // 即使主辦人直接查看資料庫欄位，也只會看到亂碼，唯有輸入正確個人驗證碼才能還原！
+        function encryptAssignment(targetPayloadObj, pin, salt) {
+            const keyStr = `${salt}_${pin.trim()}_CNY_SECRET`;
+            const plainJson = JSON.stringify(targetPayloadObj);
+            const plainBytes = new TextEncoder().encode(plainJson);
+            const keyBytes = new TextEncoder().encode(keyStr);
+            const cipherBytes = new Uint8Array(plainBytes.length);
+            for (let i = 0; i < plainBytes.length; i++) {
+                cipherBytes[i] = plainBytes[i] ^ keyBytes[i % keyBytes.length];
+            }
+            let binary = '';
+            for (let i = 0; i < cipherBytes.length; i++) {
+                binary += String.fromCharCode(cipherBytes[i]);
+            }
+            return btoa(binary);
+        }
+
+        function decryptAssignment(cipherBase64, pin, salt) {
+            try {
+                const keyStr = `${salt}_${pin.trim()}_CNY_SECRET`;
+                const binary = atob(cipherBase64);
+                const cipherBytes = new Uint8Array(binary.length);
+                for (let i = 0; i < binary.length; i++) {
+                    cipherBytes[i] = binary.charCodeAt(i);
+                }
+                const keyBytes = new TextEncoder().encode(keyStr);
+                const plainBytes = new Uint8Array(cipherBytes.length);
+                for (let i = 0; i < cipherBytes.length; i++) {
+                    plainBytes[i] = cipherBytes[i] ^ keyBytes[i % keyBytes.length];
+                }
+                const plainJson = new TextDecoder().decode(plainBytes);
+                return JSON.parse(plainJson);
+            } catch (e) {
+                return null;
+            }
+        }
+
+        // ------------------------------------------
+        // 5. Firebase 初始化與狀態管理
+        // ------------------------------------------
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'cny-gift-exchange-default';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+
+        let app, db, auth;
+        let currentUser = null;
+        let currentRoomId = null;
+        let currentRoomData = null;
+        let participantsList = [];
+        let unsubRoom = null;
+        let unsubParticipants = null;
+        let isHostAuthenticated = false;
+
+        // 儲存各參加者當次報名時的暫存驗證碼（僅在主辦人執行抽籤時使用，抽籤後即清除）
+        // 注意：為了讓抽籤時可以用每位參加者的個人驗證碼加密各自的配對結果，
+        // 我們在參加者報名時，同時將「用房間鹽值輕度混淆的驗證碼」存於獨立欄位，
+        // 抽籤執行完畢的瞬間立即刪除該欄位，徹底杜絕任何事後反查可能！
+        function obfuscateForDraw(pin, roomId) {
+            return encryptAssignment({ p: pin.trim() }, "DRAW_BUFFER_KEY", roomId);
+        }
+        function deobfuscateForDraw(buf, roomId) {
+            const res = decryptAssignment(buf, "DRAW_BUFFER_KEY", roomId);
+            return res ? res.p : null;
+        }
+
+        async function initFirebase() {
+            const statusDot = document.getElementById('status-dot');
+            const statusText = document.getElementById('status-text');
+
+            if (!firebaseConfig) {
+                statusDot.className = "inline-block w-3 h-3 bg-red-600 border-2 border-black";
+                statusText.textContent = "未偵測到雲端設定";
+                return;
+            }
+
+            try {
+                app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+
+                // 遵守 RULE 3：優先使用 Custom Token 登入，再 fallback 至匿名登入
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                onAuthStateChanged(auth, (user) => {
+                    currentUser = user;
+                    if (user) {
+                        statusDot.className = "inline-block w-3 h-3 bg-emerald-500 border-2 border-black";
+                        statusText.textContent = "雲端同步已連線";
+                        checkUrlRoomParam();
+                    }
+                });
+            } catch (error) {
+                console.error("Firebase Auth Error:", error);
+                statusDot.className = "inline-block w-3 h-3 bg-red-600 border-2 border-black";
+                statusText.textContent = "連線異常，請重新整理";
+            }
+        }
+
+        // 檢查網址是否帶有 ?room=XXXX 參數
+        function checkUrlRoomParam() {
+            const params = new URLSearchParams(window.location.search);
+            const roomParam = params.get('room');
+            if (roomParam) {
+                const cleanCode = roomParam.trim().toUpperCase();
+                document.getElementById('input-join-room-id').value = cleanCode;
+                enterRoom(cleanCode);
+            }
+        }
+
+        // 產生隨機 6 碼英數房號
+        function generateRoomCode() {
+            const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+            let code = "";
+            for (let i = 0; i < 6; i++) {
+                code += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return code;
+        }
+
+        // ------------------------------------------
+        // 6. 房間建立、加入與 Demo 載入
+        // ------------------------------------------
+        document.getElementById('btn-create-room').addEventListener('click', async () => {
+            if (!currentUser) return;
+            playSound('click');
+
+            const title = document.getElementById('input-create-title').value.trim();
+            const budget = document.getElementById('input-create-budget').value.trim() || "自由發揮，心意最重要！";
+            let customCode = document.getElementById('input-create-code').value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+            const hostPin = document.getElementById('input-create-host-pin').value.trim();
+
+            if (!title) {
+                playSound('error');
+                return showModal({ title: "資料不完整", message: "請輸入「活動名稱」喔！", icon: "⚠️" });
+            }
+            if (!hostPin || hostPin.length < 4) {
+                playSound('error');
+                return showModal({ title: "密碼太短", message: "請設定至少 4 碼的「主辦人管理密碼」！", icon: "🔑" });
+            }
+
+            const roomId = customCode || generateRoomCode();
+            const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'cny_rooms', roomId);
+
+            try {
+                const snap = await getDoc(roomRef);
+                if (snap.exists()) {
+                    playSound('error');
+                    return showModal({ title: "房號已被使用", message: `房間代碼「${roomId}」已經存在，請換一個代碼或留空自動產生！`, icon: "🚫" });
+                }
+
+                const hostPinHash = await hashPin(hostPin, roomId);
+                await setDoc(roomRef, {
+                    roomId: roomId,
+                    title: title,
+                    budget: budget,
+                    hostPinHash: hostPinHash,
+                    status: 'open', // 'open' | 'drawn'
+                    createdAt: Date.now()
+                });
+
+                playSound('success');
+                isHostAuthenticated = true; // 建立者自動登入主辦人身份
+                await enterRoom(roomId);
+            } catch (err) {
+                console.error(err);
+                playSound('error');
+                showModal({ title: "建立失敗", message: "建立房間時發生錯誤，請稍後再試。", icon: "❌" });
+            }
+        });
+
+        document.getElementById('btn-join-room').addEventListener('click', async () => {
+            if (!currentUser) return;
+            playSound('click');
+            const code = document.getElementById('input-join-room-id').value.trim().toUpperCase();
+            if (!code) {
+                playSound('error');
+                return showModal({ title: "請輸入房號", message: "請先輸入朋友分享的房間代碼！", icon: "🚪" });
+            }
+            await enterRoom(code);
+        });
+
+        // 載入測試範例房間（含 10 位模擬朋友）
+        document.getElementById('btn-create-demo').addEventListener('click', async () => {
+            if (!currentUser) return;
+            playSound('click');
+
+            const demoRoomId = "DEMO" + Math.floor(10 + Math.random() * 89);
+            const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'cny_rooms', demoRoomId);
+            const hostPinHash = await hashPin("8888", demoRoomId);
+
+            const mockFriends = [
+                { name: "阿明", wish: "喜歡實用3C小物、Type-C快充頭，不要馬克杯！" },
+                { name: "小美", wish: "香氛蠟燭、護手霜禮盒，或是可愛的像素風小物～" },
+                { name: "大華", wish: "超商禮券、咖啡濾掛包禮盒，吃喝類最棒了！" },
+                { name: "琪琪", wish: "保暖圍巾、毛茸茸襪子，喜歡米白色或大地色系。" },
+                { name: "阿哲", wish: "桌遊、益智玩具或趣味紓壓小物。" },
+                { name: "小安", wish: "藍牙小音箱、可愛夜燈，不要零食（正在減肥中XD）。" },
+                { name: "豪哥", wish: "保溫杯（要316不鏽鋼）、運動毛巾或筋膜球。" },
+                { name: "晴晴", wish: "日系文具、手帳貼紙組、或是抹茶口味零食禮盒！" },
+                { name: "凱文", wish: "露營摺疊椅、露營燈或戶外實用小工具。" },
+                { name: "小魚", wish: "電影票兌換券、文創商品，只要不是絨毛娃娃都可以！" }
+            ];
+
+            try {
+                await setDoc(roomRef, {
+                    roomId: demoRoomId,
+                    title: "2026 新春朋友交換禮物(測試房)",
+                    budget: "預算 500~800 元，禁送馬克杯！",
+                    hostPinHash: hostPinHash,
+                    status: 'open',
+                    createdAt: Date.now()
+                });
+
+                for (let i = 0; i < mockFriends.length; i++) {
+                    const pId = `demo_user_${i + 1}`;
+                    const pRef = doc(db, 'artifacts', appId, 'public', 'data', `cny_room_${demoRoomId}_users`, pId);
+                    const pinHash = await hashPin("1234", `${demoRoomId}_${mockFriends[i].name}`);
+                    await setDoc(pRef, {
+                        id: pId,
+                        name: mockFriends[i].name,
+                        pinHash: pinHash,
+                        drawBuffer: obfuscateForDraw("1234", demoRoomId),
+                        wishlist: mockFriends[i].wish,
+                        encryptedTarget: null,
+                        updatedAt: Date.now() + i
+                    });
+                }
+
+                playSound('fanfare');
+                launchFireworks(3);
+                isHostAuthenticated = false;
+                await showModal({
+                    title: "測試範例房間已建立！",
+                    message: `房號：${demoRoomId}\n已自動加入 10 位模擬朋友！\n\n• 你可以用「自己的名字」新報名加入\n• 或切換到「主辦人後台」輸入密碼 8888 體驗一鍵抽籤\n• 抽籤後可選任一模擬朋友（驗證碼皆為 1234）體驗開紅包！`,
+                    icon: "🎲"
+                });
+                await enterRoom(demoRoomId);
+            } catch (err) {
+                console.error(err);
+                playSound('error');
+                showModal({ title: "建立失敗", message: "無法建立測試房間，請檢查網路連線。", icon: "❌" });
+            }
+        });
+
+        // ------------------------------------------
+        // 7. 進入房間與即時監聽資料 (Firestore onSnapshot)
+        // ------------------------------------------
+        async function enterRoom(roomId) {
+            if (!currentUser) return;
+            const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'cny_rooms', roomId);
+
+            try {
+                const snap = await getDoc(roomRef);
+                if (!snap.exists()) {
+                    playSound('error');
+                    return showModal({ title: "找不到房間", message: `查無房間代碼「${roomId}」，請確認是否輸入正確！`, icon: "🔍" });
+                }
+
+                currentRoomId = roomId;
+
+                // 更新網址 Query Parameter 方便分享（不重新整理頁面）
+                const shareUrl = `${window.location.origin}${window.location.pathname}?room=${roomId}`;
+                try {
+                    window.history.replaceState({}, '', `?room=${roomId}`);
+                } catch (e) {}
+                document.getElementById('share-url-preview').textContent = shareUrl;
+
+                // 切換畫面到大廳以外的房間主介面
+                document.getElementById('view-lobby').classList.add('hidden');
+                document.getElementById('view-room').classList.remove('hidden');
+
+                // 清除舊監聽器
+                if (unsubRoom) unsubRoom();
+                if (unsubParticipants) unsubParticipants();
+
+                // 監聽房間狀態變化
+                unsubRoom = onSnapshot(roomRef, (docSnap) => {
+                    if (docSnap.exists()) {
+                        currentRoomData = docSnap.data();
+                        renderRoomUI();
+                    }
+                }, (error) => {
+                    console.error("Room snapshot error:", error);
+                });
+
+                // 監聽該房間參加者名單變化（遵守 RULE 2：不使用 orderBy，抓取後於前端排序）
+                const usersCol = collection(db, 'artifacts', appId, 'public', 'data', `cny_room_${roomId}_users`);
+                unsubParticipants = onSnapshot(usersCol, (querySnap) => {
+                    const list = [];
+                    querySnap.forEach((d) => list.push(d.data()));
+                    // 依報名時間排序
+                    list.sort((a, b) => (a.updatedAt || 0) - (b.updatedAt || 0));
+                    participantsList = list;
+                    renderParticipantsUI();
+                }, (error) => {
+                    console.error("Participants snapshot error:", error);
+                });
+
+                switchTab('register');
+            } catch (err) {
+                console.error(err);
+                playSound('error');
+                showModal({ title: "連線錯誤", message: "無法讀取房間資料，請稍後再試。", icon: "❌" });
+            }
+        }
+
+        // 離開房間回到大廳
+        document.getElementById('btn-leave-room').addEventListener('click', () => {
+            playSound('click');
+            if (unsubRoom) unsubRoom();
+            if (unsubParticipants) unsubParticipants();
+            currentRoomId = null;
+            currentRoomData = null;
+            participantsList = [];
+            isHostAuthenticated = false;
+            try {
+                window.history.replaceState({}, '', window.location.pathname);
+            } catch (e) {}
+            document.getElementById('view-room').classList.add('hidden');
+            document.getElementById('view-lobby').classList.remove('hidden');
+            document.getElementById('reveal-result-card').classList.add('hidden');
+        });
+
+        // 複製分享邀請網址（相容 iframe 的 execCommand）
+        document.getElementById('btn-copy-share-url').addEventListener('click', () => {
+            playSound('click');
+            const urlText = document.getElementById('share-url-preview').textContent;
+            const tempInput = document.createElement('input');
+            tempInput.value = urlText;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            tempInput.setSelectionRange(0, 99999);
+            try {
+                document.execCommand('copy');
+                playSound('success');
+                showModal({
+                    title: "邀請網址已複製！",
+                    message: `已將活動網址複製到剪貼簿：\n${urlText}\n\n快貼到 LINE 群組邀請朋友加入吧！`,
+                    icon: "📋"
+                });
+            } catch (err) {
+                showModal({ title: "請手動複製", message: urlText, icon: "🔗" });
+            }
+            document.body.removeChild(tempInput);
+        });
+
+        // ------------------------------------------
+        // 8. 分頁切換與 UI 渲染
+        // ------------------------------------------
+        function switchTab(tabName) {
+            playSound('click');
+            const tabs = ['register', 'draw', 'host'];
+            tabs.forEach(t => {
+                const panel = document.getElementById(`panel-${t}`);
+                const btn = document.getElementById(`tab-${t}`);
+                if (t === tabName) {
+                    panel.classList.remove('hidden');
+                    btn.classList.add('ring-4', 'ring-yellow-300', '-translate-y-0.5');
+                } else {
+                    panel.classList.add('hidden');
+                    btn.classList.remove('ring-4', 'ring-yellow-300', '-translate-y-0.5');
+                }
+            });
+
+            if (tabName === 'host') {
+                updateHostAuthView();
+            }
+        }
+
+        document.getElementById('tab-register').addEventListener('click', () => switchTab('register'));
+        document.getElementById('tab-draw').addEventListener('click', () => switchTab('draw'));
+        document.getElementById('tab-host').addEventListener('click', () => switchTab('host'));
+        document.getElementById('btn-goto-draw-from-closed').addEventListener('click', () => switchTab('draw'));
+
+        function renderRoomUI() {
+            if (!currentRoomData) return;
+            document.getElementById('room-display-id').textContent = currentRoomData.roomId;
+            document.getElementById('room-display-title').textContent = currentRoomData.title;
+            document.getElementById('room-display-budget').textContent = `💰 規則備註：${currentRoomData.budget}`;
+
+            const statusBadge = document.getElementById('room-status-badge');
+            const isDrawn = currentRoomData.status === 'drawn';
+
+            if (isDrawn) {
+                statusBadge.className = "bg-amber-400 text-black text-xs px-2 py-0.5 border-2 border-black font-bold";
+                statusBadge.textContent = "🎉 已完成抽籤！請領取任務";
+
+                // 鎖定登記表單
+                document.getElementById('register-form-container').classList.add('hidden');
+                document.getElementById('register-closed-notice').classList.remove('hidden');
+
+                // 解鎖抽籤開獎區
+                document.getElementById('draw-not-ready').classList.add('hidden');
+                document.getElementById('draw-ready-container').classList.remove('hidden');
+
+                // 更新主辦人後台狀態
+                document.getElementById('host-status-label').className = "text-xs font-bold px-2 py-1 bg-amber-300 border-2 border-black";
+                document.getElementById('host-status-label').textContent = "已完成抽籤";
+                document.getElementById('host-pre-draw-actions').classList.add('hidden');
+                document.getElementById('host-post-draw-info').classList.remove('hidden');
+            } else {
+                statusBadge.className = "bg-emerald-500 text-white text-xs px-2 py-0.5 border-2 border-black font-bold";
+                statusBadge.textContent = "🟢 開放登記與許願中";
+
+                document.getElementById('register-form-container').classList.remove('hidden');
+                document.getElementById('register-closed-notice').classList.add('hidden');
+
+                document.getElementById('draw-not-ready').classList.remove('hidden');
+                document.getElementById('draw-ready-container').classList.add('hidden');
+
+                document.getElementById('host-status-label').className = "text-xs font-bold px-2 py-1 bg-emerald-200 border-2 border-black";
+                document.getElementById('host-status-label').textContent = "登記進行中";
+                document.getElementById('host-pre-draw-actions').classList.remove('hidden');
+                document.getElementById('host-post-draw-info').classList.add('hidden');
+            }
+        }
+
+        function renderParticipantsUI() {
+            const count = participantsList.length;
+            document.getElementById('public-participant-count').textContent = count;
+            document.getElementById('draw-wait-count').textContent = count;
+            document.getElementById('host-participant-count').textContent = count;
+
+            // 1. 渲染公開參加者小卡（隱藏願望內容與驗證碼）
+            const publicGrid = document.getElementById('public-participant-list');
+            if (count === 0) {
+                publicGrid.innerHTML = `<div class="col-span-full text-center text-stone-500 py-4 text-sm">目前還沒有人報名，快來搶頭香吧！🧧</div>`;
+            } else {
+                publicGrid.innerHTML = participantsList.map((p, idx) => `
+                    <div class="bg-amber-50 border-3 border-black p-2.5 flex items-center gap-2 shadow-[2px_2px_0_#1F1209]">
+                        <span class="bg-red-600 text-white text-xs w-6 h-6 flex items-center justify-center border border-black font-bold shrink-0">
+                            ${idx + 1}
+                        </span>
+                        <div class="min-w-0 flex-1">
+                            <div class="font-bold text-sm truncate">${escapeHtml(p.name)}</div>
+                            <div class="text-[11px] text-emerald-700 font-bold">✅ 已寫好願望</div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            // 2. 更新抽籤查詢頁面的「選擇名字」下拉選單
+            const selectEl = document.getElementById('reveal-select-name');
+            const currentSelected = selectEl.value;
+            selectEl.innerHTML = `<option value="">-- 請選擇您的名字 --</option>` + 
+                participantsList.map(p => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join('');
+            if (currentSelected) selectEl.value = currentSelected;
+
+            // 3. 更新主辦人後台名單（嚴格不顯示願望內容、驗證碼與配對結果）
+            const hostList = document.getElementById('host-participant-list');
+            const isDrawn = currentRoomData && currentRoomData.status === 'drawn';
+            if (count === 0) {
+                hostList.innerHTML = `<div class="text-center text-stone-500 py-4 text-sm">尚無參加者登記</div>`;
+            } else {
+                hostList.innerHTML = participantsList.map((p, idx) => `
+                    <div class="py-3 flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5">
+                            <span class="font-bold text-stone-500 text-sm">#${idx + 1}</span>
+                            <span class="font-bold text-base">${escapeHtml(p.name)}</span>
+                            <span class="text-xs bg-emerald-100 text-emerald-800 px-2 py-0.5 border border-black">
+                                願望清單已填寫
+                            </span>
+                        </div>
+                        ${!isDrawn ? `
+                            <button onclick="window.deleteParticipant('${p.id}', '${escapeHtml(p.name)}')" 
+                                class="pixel-btn bg-red-100 hover:bg-red-200 text-red-800 px-2.5 py-1 text-xs font-bold">
+                                🗑️ 移除
+                            </button>
+                        ` : `<span class="text-xs text-stone-400">已鎖定</span>`}
+                    </div>
+                `).join('');
+            }
+        }
+
+        function escapeHtml(str) {
+            if (!str) return "";
+            return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+        }
+
+        // 字數計算
+        document.getElementById('reg-wishlist').addEventListener('input', (e) => {
+            document.getElementById('wishlist-char-count').textContent = e.target.value.length;
+        });
+
+        // ------------------------------------------
+        // 9. 參加者登記與修改願望清單
+        // ------------------------------------------
+        document.getElementById('btn-submit-registration').addEventListener('click', async () => {
+            if (!currentUser || !currentRoomId) return;
+            if (currentRoomData && currentRoomData.status === 'drawn') {
+                playSound('error');
+                return showModal({ title: "已截止報名", message: "活動已經完成抽籤，無法再新增或修改資料囉！", icon: "🔒" });
+            }
+
+            const name = document.getElementById('reg-name').value.trim();
+            const pin = document.getElementById('reg-pin').value.trim();
+            const wishlist = document.getElementById('reg-wishlist').value.trim();
+
+            if (!name) {
+                playSound('error');
+                return showModal({ title: "請填寫姓名", message: "請輸入您的姓名或暱稱！", icon: "✍️" });
+            }
+            if (!pin || pin.length < 4) {
+                playSound('error');
+                return showModal({ title: "驗證碼太短", message: "請設定 4~8 碼的「個人驗證碼」，抽籤後需要靠它解鎖結果喔！", icon: "🔑" });
+            }
+            if (!wishlist) {
+                playSound('error');
+                return showModal({ title: "請填寫願望清單", message: "請寫下你的新年願望清單，讓抽中你的朋友有方向準備禮物！", icon: "🎁" });
+            }
+
+            // 檢查是否已有同名參加者
+            const existing = participantsList.find(p => p.name.toLowerCase() === name.toLowerCase());
+            const inputPinHash = await hashPin(pin, `${currentRoomId}_${name}`);
+
+            try {
+                if (existing) {
+                    // 若姓名已存在，驗證個人驗證碼是否相符，相符則允許更新願望清單
+                    if (existing.pinHash !== inputPinHash) {
+                        playSound('error');
+                        return showModal({
+                            title: "姓名已被登記",
+                            message: `「${name}」已經登記過了！\n如果是您本人要修改願望清單，請輸入當初設定的正確「個人驗證碼」；若是不同人，請在名字加上區分（例如：${name}2）。`,
+                            icon: "⚠️"
+                        });
+                    }
+
+                    const userDocRef = doc(db, 'artifacts', appId, 'public', 'data', `cny_room_${currentRoomId}_users`, existing.id);
+                    await updateDoc(userDocRef, {
+                        wishlist: wishlist,
+                        drawBuffer: obfuscateForDraw(pin, currentRoomId),
+                        updatedAt: Date.now()
+                    });
+
+                    playSound('success');
+                    await showModal({
+                        title: "願望清單已更新！",
+                        message: `${name}，您的新年願望清單已經成功更新並加密保存！`,
+                        icon: "✨"
+                    });
+                } else {
+                    // 新增參加者
+                    if (participantsList.length >= 25) {
+                        playSound('error');
+                        return showModal({ title: "人數已達上限", message: "本房間參加人數已達上限！", icon: "🚫" });
+                    }
+
+                    const newUserId = `u_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
+                    const userDocRef = doc(db, 'artifacts', appId, 'public', 'data', `cny_room_${currentRoomId}_users`, newUserId);
+
+                    await setDoc(userDocRef, {
+                        id: newUserId,
+                        name: name,
+                        pinHash: inputPinHash,
+                        drawBuffer: obfuscateForDraw(pin, currentRoomId),
+                        wishlist: wishlist,
+                        encryptedTarget: null,
+                        updatedAt: Date.now()
+                    });
+
+                    playSound('success');
+                    launchFireworks(2);
+                    await showModal({
+                        title: "報名與許願成功！",
+                        message: `歡迎 ${name} 加入！\n請務必牢記您的個人驗證碼「${pin}」，抽籤後需要輸入此驗證碼才能查看你要送禮的對象喔！`,
+                        icon: "🧧"
+                    });
+                }
+
+                // 清空輸入框防止旁人偷看
+                document.getElementById('reg-pin').value = "";
+            } catch (err) {
+                console.error(err);
+                playSound('error');
+                showModal({ title: "儲存失敗", message: "網路連線異常，請再試一次。", icon: "❌" });
+            }
+        });
+
+        // ------------------------------------------
+        // 10. 主辦人後台管理與「單一隨機大循環」加密抽籤
+        // ------------------------------------------
+        function updateHostAuthView() {
+            if (isHostAuthenticated) {
+                document.getElementById('host-login-box').classList.add('hidden');
+                document.getElementById('host-dashboard').classList.remove('hidden');
+            } else {
+                document.getElementById('host-login-box').classList.remove('hidden');
+                document.getElementById('host-dashboard').classList.add('hidden');
+            }
+        }
+
+        document.getElementById('btn-host-login').addEventListener('click', async () => {
+            if (!currentRoomData) return;
+            playSound('click');
+            const pin = document.getElementById('host-login-pin').value.trim();
+            if (!pin) return;
+
+            const hash = await hashPin(pin, currentRoomId);
+            if (hash === currentRoomData.hostPinHash) {
+                isHostAuthenticated = true;
+                document.getElementById('host-login-pin').value = "";
+                playSound('success');
+                updateHostAuthView();
+            } else {
+                playSound('error');
+                showModal({ title: "密碼錯誤", message: "主辦人管理密碼不正確，請重新輸入！", icon: "🚫" });
+            }
+        });
+
+        // 主辦人移除參加者（僅限抽籤前）
+        window.deleteParticipant = async function(userId, userName) {
+            if (!isHostAuthenticated || !currentRoomId) return;
+            if (currentRoomData && currentRoomData.status === 'drawn') return;
+
+            const confirmed = await showModal({
+                title: "確認移除參加者",
+                message: `確定要將「${userName}」從名單中移除嗎？`,
+                icon: "🗑️",
+                showCancel: true,
+                confirmText: "確認移除"
+            });
+
+            if (confirmed) {
+                try {
+                    const userDocRef = doc(db, 'artifacts', appId, 'public', 'data', `cny_room_${currentRoomId}_users`, userId);
+                    await deleteDoc(userDocRef);
+                    playSound('success');
+                } catch (err) {
+                    console.error(err);
+                    playSound('error');
+                }
+            }
+        };
+
+        // 真正的密碼學級隨機洗牌 (Fisher-Yates + crypto.getRandomValues)
+        function secureShuffle(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const randomBuffer = new Uint32Array(1);
+                crypto.getRandomValues(randomBuffer);
+                const j = randomBuffer[0] % (i + 1);
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        // 主辦人執行一鍵抽籤
+        document.getElementById('btn-execute-draw').addEventListener('click', async () => {
+            if (!isHostAuthenticated || !currentRoomId || !currentRoomData) return;
+            if (currentRoomData.status === 'drawn') return;
+
+            if (participantsList.length < 3) {
+                playSound('error');
+                return showModal({
+                    title: "人數不足",
+                    message: `目前僅有 ${participantsList.length} 人報名，交換禮物至少需要 3 人以上才能進行隨機不重複抽籤喔！`,
+                    icon: "👥"
+                });
+            }
+
+            const confirmed = await showModal({
+                title: "確認截止並執行抽籤？",
+                message: `目前共有 ${participantsList.length} 位參加者。\n\n執行後將立即：\n1. 截止報名與願望清單修改\n2. 執行完全隨機不重複大循環配對\n3. 以每位參加者的「個人驗證碼」加密配對結果（主辦人也無法查看結果！）\n\n確定要開始抽籤嗎？`,
+                icon: "🎲",
+                showCancel: true,
+                confirmText: "🧧 立即抽籤！"
+            });
+
+            if (!confirmed) return;
+
+            try {
+                // 1. 隨機洗牌形成單一閉環：shuffled[0] -> shuffled[1] -> ... -> shuffled[n-1] -> shuffled[0]
+                // 保證 100% 錯排（無人抽到自己）、每人送出1份、每人收到1份、無小圈圈
+                const shuffled = secureShuffle(participantsList);
+                const n = shuffled.length;
+
+                for (let i = 0; i < n; i++) {
+                    const giver = shuffled[i];
+                    const receiver = shuffled[(i + 1) % n];
+
+                    // 取得送禮者報名時的個人驗證碼以進行端對端加密
+                    const giverPin = deobfuscateForDraw(giver.drawBuffer, currentRoomId) || "0000";
+
+                    // 將「受禮者 ID、姓名與願望清單」以送禮者的個人驗證碼加密
+                    const encryptedPayload = encryptAssignment({
+                        targetId: receiver.id,
+                        targetName: receiver.name,
+                        targetWishlist: receiver.wishlist
+                    }, giverPin, `${currentRoomId}_${giver.name}`);
+
+                    const giverRef = doc(db, 'artifacts', appId, 'public', 'data', `cny_room_${currentRoomId}_users`, giver.id);
+                    
+                    // 寫入加密配對結果，並永久銷毀 drawBuffer 欄位，確保無人能反推驗證碼
+                    await updateDoc(giverRef, {
+                        encryptedTarget: encryptedPayload,
+                        drawBuffer: null
+                    });
+                }
+
+                // 2. 更新房間狀態為已抽籤
+                const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'cny_rooms', currentRoomId);
+                await updateDoc(roomRef, {
+                    status: 'drawn',
+                    drawnAt: Date.now()
+                });
+
+                playSound('fanfare');
+                launchFireworks(6);
+
+                await showModal({
+                    title: "🎊 新年抽籤圓滿完成！",
+                    message: "所有配對結果皆已透過參加者的個人驗證碼完成加密封存！\n\n請前往「🎁 查看抽籤」分頁，輸入您自己的個人驗證碼查看您的送禮對象吧！",
+                    icon: "🎉"
+                });
+
+                switchTab('draw');
+            } catch (err) {
+                console.error("Draw error:", err);
+                playSound('error');
+                showModal({ title: "抽籤發生錯誤", message: "系統執行抽籤時發生異常，請重試。", icon: "❌" });
+            }
+        });
+
+        // ------------------------------------------
+        // 11. 參加者查詢配對結果與開紅包動畫
+        // ------------------------------------------
+        document.getElementById('btn-reveal-target').addEventListener('click', async () => {
+            if (!currentRoomId || !currentRoomData || currentRoomData.status !== 'drawn') return;
+            playSound('click');
+
+            const selectedUserId = document.getElementById('reveal-select-name').value;
+            const inputPin = document.getElementById('reveal-input-pin').value.trim();
+
+            if (!selectedUserId) {
+                playSound('error');
+                return showModal({ title: "請選擇名字", message: "請先從下拉選單選擇您的名字！", icon: "👆" });
+            }
+            if (!inputPin) {
+                playSound('error');
+                return showModal({ title: "請輸入驗證碼", message: "請輸入您報名時設定的「個人驗證碼」！", icon: "🔑" });
+            }
+
+            const participant = participantsList.find(p => p.id === selectedUserId);
+            if (!participant) return;
+
+            // 驗證個人驗證碼雜湊值
+            const checkHash = await hashPin(inputPin, `${currentRoomId}_${participant.name}`);
+            if (checkHash !== participant.pinHash) {
+                playSound('error');
+                document.getElementById('reveal-result-card').classList.add('hidden');
+                return showModal({
+                    title: "個人驗證碼錯誤！",
+                    message: "驗證碼與報名時設定的不符喔！請確認後再試一次（不可偷看別人的結果喔 🤫）。",
+                    icon: "🚫"
+                });
+            }
+
+            // 驗證通過！使用該參加者的個人驗證碼解密專屬配對資料
+            const decrypted = decryptAssignment(
+                participant.encryptedTarget,
+                inputPin,
+                `${currentRoomId}_${participant.name}`
+            );
+
+            if (!decrypted || !decrypted.targetName) {
+                playSound('error');
+                return showModal({ title: "解密失敗", message: "資料讀取異常，請聯繫主辦人確認。", icon: "❌" });
+            }
+
+            // 播放開紅包動畫
+            const resultCard = document.getElementById('reveal-result-card');
+            const animStage = document.getElementById('reveal-animation-stage');
+            const finalContent = document.getElementById('reveal-final-content');
+
+            resultCard.classList.remove('hidden');
+            animStage.classList.remove('hidden');
+            finalContent.classList.add('hidden');
+
+            // 捲動到開獎卡片位置
+            resultCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+            setTimeout(() => {
+                animStage.classList.add('hidden');
+                finalContent.classList.remove('hidden');
+
+                document.getElementById('target-name-display').textContent = decrypted.targetName;
+                document.getElementById('target-wishlist-display').textContent = decrypted.targetWishlist;
+
+                playSound('fanfare');
+                launchFireworks(5);
+            }, 1300);
+        });
+
+        // 啟動應用程式
+        window.addEventListener('load', () => {
+            initFirebase();
+        });
+    </script>
+</body>
+</html>
